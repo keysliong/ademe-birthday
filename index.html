@@ -112,6 +112,10 @@
   .prize .t { font-family:"Unbounded",sans-serif; font-weight:800; font-size:22px; }
   .prize .s { font-size:15px; margin-top:8px; line-height:1.4; font-weight:600; }
   .prize .e { font-size:40px; margin-bottom:6px; }
+  .prize .e, .prize .s { transition:opacity .25s, transform .4s var(--emph); }
+  .prize.swap .e { opacity:0; transform:scale(.4) rotate(-30deg); }
+  .prize.swap .s { opacity:0; transform:translateY(10px); }
+  #fortMore[hidden] { display:none; }
   #scr { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; transition:opacity .6s; }
 
   /* 5: торт */
@@ -217,13 +221,14 @@
     <h2 class="mid in">Сотри серебро пальцем</h2>
     <div class="scratch in">
       <div class="prize">
-        <div class="e">🎟️</div>
-        <div class="t">Купон на желание</div>
-        <div class="s">Покажи его тому, кто прислал открытку, и одно твоё желание будет исполнено 😉</div>
+        <div class="e" id="fortE">🔮</div>
+        <div class="t">Предсказание на год</div>
+        <div class="s" id="fortT">Тебя ждёт торт. Много торта. Очень много торта</div>
       </div>
       <canvas id="scr"></canvas>
     </div>
     <p class="hint in" id="scrHint">Три, три, ещё чуть-чуть…</p>
+    <button class="mic" id="fortMore" hidden>🔮 Ещё предсказание</button>
   </section>
 
   <!-- 5. торт -->
@@ -456,11 +461,39 @@
       if (k > .25) $('scrHint').textContent = 'Уже видно! Ещё немного…';
       if (k > .55) {
         done = true; cv.style.opacity = 0; cv.style.pointerEvents = 'none';
-        $('scrHint').innerHTML = 'Сделай скриншот, это <b>настоящий купон</b> 📸';
+        $('scrHint').innerHTML = 'Предсказаний тут <b>целая куча</b>';
+        $('fortMore').hidden = false;
         chime(); confetti(160); unlock(3);
       }
     }
   }
+
+  // предсказания: по кнопке выпадает следующее, без повторов, пока не кончатся
+  const FORTUNES = [
+    ['🎂', 'Тебя ждёт торт. Много торта. Очень много торта'],
+    ['🐈', 'Какой-нибудь кот выберет тебя своим главным человеком'],
+    ['🚦', 'Все светофоры будут зелёными, когда ты спешишь'],
+    ['💸', 'Ты найдёшь деньги в кармане старой куртки'],
+    ['🦄', 'Тебе приснится единорог и скажет что-то очень умное'],
+    ['😂', 'Твой смех будет заразнее, чем зевота'],
+    ['🍕', 'Пицца будет приезжать горячей, а мороженое не будет таять'],
+    ['📱', 'Телефон всегда будет заряжен, когда он нужен'],
+    ['🌈', 'Ты увидишь двойную радугу и загадаешь два желания'],
+    ['🧦', 'Носки больше никогда не потеряют свою пару'],
+    ['⭐', 'Ты научишься чему-то крутому, о чём пока даже не знаешь'],
+    ['🐶', 'Все собаки на улице будут махать тебе хвостом'],
+  ];
+  let fortBag = [];
+  $('fortMore').onclick = () => {
+    if (!fortBag.length) fortBag = FORTUNES.slice(1).sort(() => Math.random() - .5);
+    const [e, t] = fortBag.pop(), prize = document.querySelector('.prize');
+    prize.classList.add('swap');
+    [0, .08, .16, .24].forEach((w, i) => tone([1046, 1318, 1568, 2093][i], .18, 'sine', .07, w));
+    setTimeout(() => {
+      $('fortE').textContent = e; $('fortT').textContent = t; prize.classList.remove('swap');
+      const r = prize.getBoundingClientRect(); confetti(24, r.left + r.width / 2, r.top + 30, 5);
+    }, 260);
+  };
 
   /* ---------- 5. торт и свечи ---------- */
   const cake = $('cake'), candlesEl = $('candles'), cakeHint = $('cakeHint');
